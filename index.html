@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111527">
+<title>DailyKit</title>
+<link rel="manifest" href="">
+<link rel="icon" href="">
+<link rel="apple-touch-icon" href="">
+<style>
+:root{color-scheme:dark;--bg:#111527;--card:#1a1f36;--line:#2d3454;--tx:#eef0fb;--mut:#9ca4c8;--ac:#6d5df6;--in:#5fd39a;--out:#ff8b94}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f5fb;--card:#fff;--line:#dde0ee;--tx:#171a2c;--mut:#596083;--ac:#5644d8;--in:#13794b;--out:#b42335}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+main{max-width:900px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom))}
+.in{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:24px;letter-spacing:-.02em;margin:8px 0}h2{font-size:16px;margin:24px 0 10px}
+a{color:inherit;text-decoration:none}
+small{display:block;color:var(--mut);font-size:12px}
+.mut{color:var(--mut);margin:4px 0}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;cursor:pointer;transition:transform .1s,border-color .2s,background .2s}
+button:hover{border-color:var(--ac)}button:active{transform:scale(.95)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+input,select,textarea{width:100%;padding:8px 12px;margin-top:4px;background:var(--bg)}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;accent-color:var(--ac);flex:none;margin:0}
+.pri,.chips .on{background:var(--ac);border-color:var(--ac);color:#fff}
+label{display:block;color:var(--mut);font-size:13px;margin:0 0 12px;min-width:0;flex:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.between{justify-content:space-between}.center{justify-content:center}.nowrap{flex-wrap:nowrap;align-items:flex-end;margin:0}.rev{flex-direction:row-reverse}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}
+.card strong{display:block;font-size:clamp(15px,4.5vw,20px);font-variant-numeric:tabular-nums}
+.logo{display:flex;gap:8px;align-items:center;font-size:18px}.logo svg{color:var(--ac)}
+#clock{font-size:clamp(54px,17vw,96px);font-weight:200;line-height:1.1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.tool{position:relative;transition:transform .2s,border-color .2s}.tool:hover{transform:translateY(-3px);border-color:var(--ac)}
+.tool a{display:block}.tool a::after{content:'';position:absolute;inset:0;border-radius:18px}.star{z-index:1}.tool a>svg{width:30px;height:30px;color:var(--ac);display:block;margin-bottom:14px}
+.star{position:absolute;top:6px;right:6px;border:0;background:none;color:var(--mut);padding:0;width:44px}.star.on{color:#ffc857}.star.on svg{fill:currentColor}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;justify-content:flex-start;text-align:left}
+.item>div{flex:1;min-width:120px}.done{text-decoration:line-through;color:var(--mut)}
+.income{color:var(--in)}.expense{color:var(--out)}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.empty{text-align:center;color:var(--mut);padding:24px;border:1px dashed var(--line);border-radius:18px}.empty p{margin:4px 0 0}
+.ring{width:min(260px,75vw);aspect-ratio:1;margin:24px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ac) var(--p,0%),var(--line) 0)}
+.ring div{width:90%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:56px;font-weight:200;font-variant-numeric:tabular-nums}
+output{display:block;font-size:30px;text-align:right;padding:12px 0;font-variant-numeric:tabular-nums}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:60px;font-size:22px;padding:0}.wide{grid-column:span 2}
+.note p{white-space:pre-wrap;max-height:6em;overflow:hidden}
+.note[data-c=Blue]{background:color-mix(in srgb,#388bfd 18%,var(--card))}.note[data-c=Purple]{background:color-mix(in srgb,#a371f7 20%,var(--card))}.note[data-c=Green]{background:color-mix(in srgb,#2ea66f 18%,var(--card))}.note[data-c=Amber]{background:color-mix(in srgb,#e3a008 18%,var(--card))}
+dialog{width:min(440px,calc(100vw - 24px));max-height:90dvh;background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:18px}
+dialog[open]{animation:in .2s}dialog::backdrop{background:#0009}dialog h2{margin-top:0}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:12px;transition:.25s;width:max-content;max-width:90vw}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#nav{position:fixed;z-index:2;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+#nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;font-size:10px;color:var(--mut);border-radius:12px;min-width:0}
+#nav a[aria-current]{color:#fff;background:var(--ac)}
+#nav a:not(.n-home,.n-todo,.n-money,.n-habit,.n-menu){display:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{padding:0;min-width:0;border-radius:10px}.cal .sel{border:2px solid var(--tx)}button:disabled{opacity:.35}
+@media(min-width:800px){
+#nav{overflow:auto}#nav a:not(.n-menu){display:flex}#nav a.n-menu{display:none}
+#nav{inset:0 auto 0 0;width:220px;display:flex;flex-direction:column;gap:4px;padding:20px 12px;border:0;border-right:1px solid var(--line)}
+#nav a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:0 14px;min-height:44px}
+body{padding-left:220px}#toast{bottom:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.file{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;border-radius:12px;font-size:16px}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}.file:focus-within{outline:2px solid var(--tx)}
+
+.auth-wrap{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.auth-card{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 24px 80px #0002}
+.auth-brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:750;margin-bottom:8px}
+.auth-brand svg{color:var(--ac);width:30px;height:30px}
+.auth-card h1{margin:10px 0 4px}.auth-sub{color:var(--mut);margin:0 0 20px}
+.auth-card form{display:grid;gap:10px}.auth-card label{margin:0}.auth-card button{width:100%;min-height:48px}
+.auth-sep{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px;margin:16px 0}.auth-sep:before,.auth-sep:after{content:"";height:1px;background:var(--line);flex:1}
+.auth-link{border:0;background:transparent;color:var(--ac);padding:6px 2px;min-height:36px;width:auto!important}
+.auth-error{color:var(--out);font-size:13px;min-height:18px;margin:8px 0}
+.auth-note{font-size:12px;color:var(--mut);margin-top:14px}
+.account-chip{display:flex;align-items:center;gap:8px;min-width:0}.account-chip small{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Navigasi" hidden></nav>
+<main id="app"><p class="empty">Memuat…</p></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+
+/* SETUP SUPABASE (wajib sebelum login aktif):
+1) Buat project Supabase, isi SUPABASE_URL dan SUPABASE_ANON_KEY di atas.
+2) Authentication > Providers: aktifkan Email dan Google. Untuk Google, isi OAuth Client ID/Secret dari Google Cloud.
+3) Authentication > URL Configuration: tambahkan URL website kamu ke Site URL dan Redirect URLs.
+4) SQL Editor jalankan:
+
+create table if not exists public.dailykit_data (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+alter table public.dailykit_data enable row level security;
+create policy "Users can read own DailyKit data" on public.dailykit_data for select to authenticated using (auth.uid() = user_id);
+create policy "Users can insert own DailyKit data" on public.dailykit_data for insert to authenticated with check (auth.uid() = user_id);
+create policy "Users can update own DailyKit data" on public.dailykit_data for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+Jangan pernah memasukkan service_role key ke file HTML.
+*/
+
+/* Supabase setup: isi dua nilai ini dari Project Settings > API. */
+const SUPABASE_URL = 'https://rejoofdxzhgvkffnvcfx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_PhfCMRPaOZnBtcZ7yGkc9Q_5q8jOACO';
+const AUTH_CONFIGURED = /^https:\/\//.test(SUPABASE_URL) && !SUPABASE_URL.includes('PASTE_') && !!SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PASTE_');
+let sb = null, authUser = null, authReady = false, cloudReady = false, cloudTimer = 0, authMode = 'login';
+const KEY = 'dailykit';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const today = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const DEF = {theme: 'dark', fav: [], tasks: [], tx: [], notes: [], hist: [], sessions: {}, dur: {focus: 25, short: 5, long: 15}, timer: {mode: 'focus', end: 0, left: null}};
+let S;
+const ui = {q: '', nq: '', filter: 'all', month: today().slice(0, 7), expr: '', fresh: false, conv: {c: 'Length', from: 'm', to: 'ft', v: '1'}};
+
+/* Installable app metadata, supplied at runtime so this single file stays self-contained */
+const ICON = 'data:image/svg+xml,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#6d5df6"/><g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"><rect x="128" y="192" width="256" height="192" rx="32"/><rect x="192" y="128" width="128" height="64" rx="16"/><path d="M128 288h256"/></g></svg>');
+document.querySelector('link[rel=icon]').href = ICON;
+document.querySelector('link[rel=apple-touch-icon]').href = ICON;
+document.querySelector('link[rel=manifest]').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({
+  name: 'DailyKit', short_name: 'DailyKit', description: 'Alat harian dalam satu aplikasi',
+  start_url: location.href.split('#')[0], display: 'standalone', background_color: '#111527', theme_color: '#111527',
+  icons: [{src: ICON, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable'}]
+}));
+
+const P = {
+  habit: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 15l3 3 5-5', remind: 'M6 17V10a6 6 0 0112 0v7l2 2H4zM10 22h4', backup: 'M12 3v12M7 10l5 5 5-5M4 21h16', menu: 'M4 6h16M4 12h16M4 18h16',
+  home: 'M3 11l9-8 9 8v10H3z', todo: 'M4 12l5 5L20 6', money: 'M3 6h18v12H3zM12 9v6',
+  timer: 'M12 8v5l3 2M12 4a9 9 0 100 18 9 9 0 000-18', notes: 'M5 3h14v18H5zM8 8h8M8 12h8M8 16h5',
+  convert: 'M4 8h15l-4-4M20 16H5l4 4', calc: 'M5 3h14v18H5zM8 7h8M8 12h1M15 12h1M8 16h1M15 16h1',
+  theme: 'M12 3a9 9 0 100 18 9 9 0 000-18M12 3v18M12 7h6M12 12h9M12 17h6', del: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14',
+  star: 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.7l6.2-.9z', kit: 'M3 8h18v12H3zM8 8V4h8v4M3 13h18'
+};
+const svg = n => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const TOOLS = [['todo', 'Tugas', 'Atur dan selesaikan tugas'], ['money', 'Uang', 'Pemasukan dan pengeluaran'], ['habit', 'Kebiasaan', 'Daftar harian, kalender, beruntun'], ['remind', 'Pengingat', 'Jadwal aktivitas'], ['timer', 'Fokus', 'Pewaktu Pomodoro'], ['notes', 'Catatan', 'Simpan ide singkat'], ['convert', 'Konversi', 'Satuan dan suhu'], ['calc', 'Kalkulator', 'Hitungan harian'], ['backup', 'Cadangan', 'Cadangkan dan pulihkan data']];
+const UNITS = {
+  Length: {m: 1, km: 1000, cm: .01, mm: .001, mile: 1609.344, yard: .9144, ft: .3048, inch: .0254},
+  Weight: {kg: 1, g: .001, mg: .000001, tonne: 1000, lb: .45359237, oz: .028349523125},
+  Temperature: {'°C': 1, '°F': 1, K: 1},
+  Speed: {'m/s': 1, 'km/h': 1 / 3.6, mph: .44704, knot: 1852 / 3600},
+  Area: {'m²': 1, 'km²': 1e6, hectare: 1e4, 'ft²': .09290304, acre: 4046.8564224},
+  Volume: {L: 1, mL: .001, 'm³': 1000, 'US gallon': 3.785411784, 'US cup': .2365882365}
+};
+const MODES = {focus: 'Fokus', short: 'Istirahat pendek', long: 'Istirahat panjang'};
+const NAMES = {tasks: 'tugas', tx: 'transaksi', notes: 'catatan', habits: 'kebiasaan', reminders: 'pengingat'};
+const FIELDS = {
+  tasks: [['title', 'Tugas', 'text'], ['cat', 'Kategori', ['Personal', 'Work', 'Study', 'Shopping', 'Other']], ['due', 'Tenggat', 'date']],
+  tx: [['type', 'Jenis', ['expense', 'income']], ['amount', 'Nominal (Rp)', 'text'], ['cat', 'Kategori', ['Food', 'Transport', 'Bills', 'Shopping', 'Health', 'Salary', 'Other']], ['title', 'Keterangan', 'text'], ['date', 'Tanggal', 'date']],
+  notes: [['title', 'Judul', 'text'], ['body', 'Isi catatan', 'textarea'], ['color', 'Warna', ['None', 'Blue', 'Purple', 'Green', 'Amber']]]
+};
+
+const L = {Personal: 'Pribadi', Work: 'Kerja', Study: 'Belajar', Shopping: 'Belanja', Other: 'Lainnya', expense: 'Pengeluaran', income: 'Pemasukan', Food: 'Makanan', Transport: 'Transportasi', Bills: 'Tagihan', Health: 'Kesehatan', Salary: 'Gaji', None: 'Tanpa warna', Blue: 'Biru', Purple: 'Ungu', Green: 'Hijau', Amber: 'Kuning', Length: 'Panjang', Weight: 'Berat', Temperature: 'Suhu', Speed: 'Kecepatan', Area: 'Luas', mile: 'mil', tonne: 'ton', inch: 'inci', hectare: 'hektare', 'US gallon': 'galon AS', 'US cup': 'cup AS', mph: 'mil/jam', none: 'Sekali', daily: 'Harian', weekly: 'Mingguan'};
+FIELDS.habits = [['title', 'Nama kebiasaan', 'text']];
+FIELDS.reminders = [['title', 'Aktivitas', 'text'], ['date', 'Tanggal', 'date'], ['time', 'Jam', 'time'], ['repeat', 'Ulangi', ['none', 'daily', 'weekly']]];
+function num(s) { // accepts Indonesian "1.500,25" and plain "1.5"
+  s = String(s).trim();
+  if (s.includes(',') || /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+  return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN;
+}
+function isDate(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(+d) && d.toISOString().slice(0, 10) === v;
+}
+function isTime(v) { return typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v); }
+/* Validates stored or imported data, so damaged or hostile values never reach the page */
+function clean(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const str = v => typeof v === 'string' ? v : '';
+  const day = v => isDate(v) ? v : '';
+  const pick = (v, list) => list.includes(v) ? v : list[0];
+  const id = v => /^[\w-]+$/.test(v) ? v : Math.random().toString(36).slice(2);
+  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+  const opt = (kind, key) => FIELDS[kind].find(f => f[0] === key)[2];
+  const mins = (v, def) => Math.min(180, Math.max(1, Math.round(v) || def));
+  const t = d.timer || {}, dur = d.dur || {};
+  return {
+    theme: pick(d.theme, ['dark', 'light']),
+    fav: Array.isArray(d.fav) ? d.fav.filter(f => TOOLS.some(x => x[0] === f)) : [],
+    tasks: arr(d.tasks).map(x => ({id: id(x.id), title: str(x.title), cat: pick(x.cat, opt('tasks', 'cat')), due: day(x.due), done: !!x.done, at: +x.at || 0})),
+    tx: arr(d.tx).map(x => ({id: id(x.id), type: pick(x.type, ['expense', 'income']), amount: +x.amount, cat: pick(x.cat, opt('tx', 'cat')), title: str(x.title), date: day(x.date), at: +x.at || 0})).filter(x => x.date && x.amount > 0 && Number.isFinite(x.amount)),
+    notes: arr(d.notes).map(x => ({id: id(x.id), title: str(x.title), body: str(x.body), color: pick(x.color, opt('notes', 'color')), pin: !!x.pin, at: +x.at || Date.now()})),
+    habits: arr(d.habits).map(x => ({id: id(x.id), title: str(x.title), days: Array.isArray(x.days) ? x.days.filter(day) : []})),
+    reminders: arr(d.reminders).map(x => ({id: id(x.id), title: str(x.title), date: day(x.date), time: isTime(x.time) ? x.time : '', repeat: pick(x.repeat, ['none', 'daily', 'weekly']), ack: +x.ack || 0, seen: +x.seen || 0})).filter(x => x.date && x.time),
+    hist: arr(d.hist).filter(x => /^[\d.+\-*/%e]+$/.test(x.e) && Number.isFinite(Number(x.r))).map(x => ({e: x.e, r: String(Number(x.r))})).slice(0, 20),
+    sessions: Object.fromEntries(Object.entries(d.sessions || {}).filter(([k, v]) => day(k) && v > 0).map(([k, v]) => [k, Math.floor(v)])),
+    dur: {focus: mins(dur.focus, 25), short: mins(dur.short, 5), long: mins(dur.long, 15)},
+    timer: {mode: pick(t.mode, Object.keys(MODES)), end: +t.end || 0, left: t.left > 0 ? +t.left : null}
+  };
+}
+let raw = null;
+try { raw = localStorage.getItem(KEY); } catch {}
+const keep = (name, v, replace) => { try { if (v && (replace || !localStorage.getItem(name))) localStorage.setItem(name, v); } catch {} };
+keep(KEY + '-sebelum-v3', raw); // untouched copy of data from before this update
+try { S = clean(JSON.parse(raw)); } catch { keep(KEY + '-rusak', raw); S = clean(); }
+ui.day = today(); ui.cal = today().slice(0, 7);
+
+/* Pure logic */
+const cents = x => Math.round(Number(x) * 100);
+const total = (list, type) => list.filter(t => t.type === type).reduce((s, t) => s + cents(t.amount), 0) / 100;
+const balance = () => (cents(total(S.tx, 'income')) - cents(total(S.tx, 'expense'))) / 100;
+const fmt = n => n.toLocaleString('id-ID', {style: 'currency', currency: 'IDR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+function convert(cat, n, a, b) {
+  if (cat !== 'Temperature') return n * UNITS[cat][a] / UNITS[cat][b];
+  const c = a === '°C' ? n : a === '°F' ? (n - 32) * 5 / 9 : n - 273.15;
+  if (c < -273.15 - 1e-9) throw new RangeError('Di bawah nol mutlak');
+  return Number((b === '°C' ? c : b === '°F' ? c * 9 / 5 + 32 : c + 273.15).toFixed(10));
+}
+function calc(src) { // recursive descent, no eval
+  const t = src.match(/(\d+\.?\d*|\.\d+)(e[+-]?\d+)?|[-+*/%]/g) || [];
+  let i = 0;
+  const num = () => {
+    let sign = 1, pct = false;
+    while (t[i] === '-') { sign = -sign; i++; }
+    let v = sign * parseFloat(t[i++]);
+    while (t[i] === '%') { v /= 100; pct = true; i++; }
+    return {v, pct};
+  };
+  const term = () => {
+    let a = num();
+    while (t[i] === '*' || t[i] === '/') { const op = t[i++], b = num(); a = {v: op === '*' ? a.v * b.v : a.v / b.v, pct: false}; }
+    return a;
+  };
+  let r = term().v;
+  while (t[i] === '+' || t[i] === '-') { // 200 + 10% = 220
+    const op = t[i++], b = term(), d = b.pct ? r * b.v : b.v;
+    r = op === '+' ? r + d : r - d;
+  }
+  if (i < t.length || !Number.isFinite(r)) throw new Error('Invalid');
+  return Number(r.toPrecision(12));
+}
+
+/* Views */
+const empty = (t, h) => `<div class="empty"><b>${t}</b><p>${h}</p></div>`;
+const stat = (v, l) => `<div class="card"><strong>${v}</strong><small>${l}</small></div>`;
+const head = (title, kind) => `<header class="row between"><h1>${title}</h1>${kind ? `<button class="pri" data-a="edit" data-v="${kind}">Tambah ${NAMES[kind]}</button>` : ''}</header>`;
+const chips = (action, items, on) => `<div class="row chips">${Object.entries(items).map(([v, l]) => `<button data-a="${action}" data-v="${v}" class="${v === on ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const acts = (kind, id) => `<span class="row nowrap"><button data-a="edit" data-v="${kind}" data-id="${id}">Ubah</button><button data-a="del" data-v="${kind}" data-id="${id}" aria-label="Hapus">${svg('del')}</button></span>`;
+const options = (list, v) => list.map(o => `<option value="${o}" ${o === v ? 'selected' : ''}>${L[o] || o}</option>`).join('');
+
+const card = ([id, name, desc]) => `<div class="card tool"><button class="star ${S.fav.includes(id) ? 'on' : ''}" data-a="fav" data-v="${id}" aria-label="Favoritkan ${name}" aria-pressed="${S.fav.includes(id)}">${svg('star')}</button><a href="#${id}">${svg(id)}<b>${name}</b><small>${desc}</small></a></div>`;
+function cards() {
+  const found = TOOLS.filter(t => `${t[1]} ${t[2]}`.toLowerCase().includes(ui.q.toLowerCase()));
+  if (!found.length) return empty('Alat tidak ditemukan', 'Coba kata lain.');
+  const fav = found.filter(t => S.fav.includes(t[0]));
+  return `<h2>Favorit</h2>${fav.length ? `<div class="grid">${fav.map(card).join('')}</div>` : empty('Belum ada favorit', 'Ketuk bintang untuk menyematkan alat.')}<h2>Semua alat</h2><div class="grid">${found.map(card).join('')}</div>`;
+}
+function noteList() {
+  const q = ui.nq.toLowerCase();
+  const list = S.notes.filter(n => `${n.title} ${n.body}`.toLowerCase().includes(q)).sort((a, b) => (!!b.pin - !!a.pin) || (b.at - a.at));
+  if (!list.length) return empty('Catatan tidak ditemukan', 'Tambah catatan atau ubah pencarian.');
+  return `<div class="grid">${list.map(n => `<div class="card note" data-c="${n.color}"><b>${n.pin ? '★ ' : ''}${esc(n.title || 'Tanpa judul')}</b><p>${esc(n.body)}</p><small>Diubah ${new Date(n.at).toLocaleString('id-ID', {dateStyle: 'medium', timeStyle: 'short'})}</small><div class="row"><button data-a="pin" data-v="${n.id}">${n.pin ? 'Lepas' : 'Sematkan'}</button>${acts('notes', n.id)}</div></div>`).join('')}</div>`;
+}
+function result() {
+  const {c, from, to, v} = ui.conv, n = num(v);
+  if (!v.trim() || !Number.isFinite(n)) return 'Masukkan angka yang valid';
+  try { return `${convert(c, n, from, to).toLocaleString('id-ID', {maximumSignificantDigits: 10})} ${L[to] || to}`; } catch (e) { return e.message; }
+}
+const show = e => e.replace(/\./g, ',').replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+const full = () => S.dur[S.timer.mode] * 60000;
+const left = () => S.timer.end ? Math.max(0, S.timer.end - Date.now()) : S.timer.left ?? full();
+
+const V = {
+  home() {
+    const done = S.tasks.filter(t => t.done).length;
+    return `<header class="row between"><b class="logo">${svg('kit')}DailyKit</b><button data-a="theme">${svg('theme')}${S.theme === 'dark' ? 'Light' : 'Dark'} mode</button></header>
+<p id="greet" class="mut"></p><div id="clock"></div><p id="date" class="mut"></p>
+<input id="q" type="search" placeholder="Search tools" aria-label="Search tools" value="${esc(ui.q)}"><div id="list">${cards()}</div>
+<h2>Your activity</h2><div class="grid">${stat(`${done}/${S.tasks.length}`, 'tasks done')}${stat(fmt(balance()), 'money balance')}${stat(S.sessions[today()] || 0, 'focus sessions today')}${stat(S.notes.length, 'saved notes')}</div>`;
+  },
+  todo() {
+    const n = S.tasks.length, d = S.tasks.filter(t => t.done).length, p = n ? Math.round(d / n * 100) : 0;
+    const list = S.tasks.filter(t => ui.filter === 'all' || t.done === (ui.filter === 'done'));
+    return head('Daftar tugas', 'tasks') + `<div class="bar"><i style="width:${p}%"></i></div><p class="mut">${d} dari ${n} selesai (${p}%)</p>${chips('filter', {all: 'Semua', active: 'Aktif', done: 'Selesai'}, ui.filter)}` +
+      (list.map(t => `<div class="item"><input type="checkbox" ${t.done ? 'checked' : ''} data-a="check" data-v="${t.id}" aria-label="Tandai selesai"><div class="${t.done ? 'done' : ''}">${esc(t.title)}<small>${L[t.cat]}${t.due ? `, tenggat ${t.due}${!t.done && t.due < today() ? ' (terlambat)' : ''}` : ''}</small></div>${acts('tasks', t.id)}</div>`).join('') || empty('Belum ada tugas', 'Tambahkan tugas untuk memulai.'));
+  },
+  money() {
+    const m = S.tx.filter(t => t.date.startsWith(ui.month)).sort((a, b) => b.date.localeCompare(a.date));
+    const by = {};
+    m.filter(t => t.type === 'expense').forEach(t => by[t.cat] = (by[t.cat] || 0) + cents(t.amount));
+    const max = Math.max(1, ...Object.values(by));
+    return head('Catatan keuangan', 'tx') + `<label>Bulan<input id="month" type="month" value="${ui.month}"></label><div class="grid">${stat(fmt(total(m, 'income')), 'pemasukan bulan ini')}${stat(fmt(total(m, 'expense')), 'pengeluaran bulan ini')}${stat(fmt(balance()), 'saldo keseluruhan')}</div><h2>Pengeluaran per kategori</h2>` +
+      (Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div>${L[k]}: ${fmt(v / 100)}<div class="bar"><i style="width:${v / max * 100}%"></i></div></div>`).join('') || empty('Belum ada pengeluaran', 'Grafik muncul setelah ada data.')) +
+      '<h2>Riwayat</h2>' + (m.map(t => `<div class="item"><div>${esc(t.title || L[t.cat])}<small>${L[t.cat]}, ${t.date}</small></div><b class="${t.type}">${t.type === 'income' ? '+' : '−'}${fmt(Number(t.amount))}</b>${acts('tx', t.id)}</div>`).join('') || empty('Belum ada transaksi', 'Tambahkan pemasukan atau pengeluaran.'));
+  },
+  timer() {
+    return head('Pewaktu fokus') + chips('mode', MODES, S.timer.mode) + `<div class="ring" id="ring"><div id="time"></div></div><div class="row center"><button class="pri" data-a="run">${S.timer.end ? 'Jeda' : 'Mulai'}</button><button data-a="reset">Ulang</button></div><h2>Durasi (menit)</h2><div class="row nowrap">${Object.entries(MODES).map(([k, l]) => `<label>${l}<input type="number" inputmode="numeric" min="1" max="180" data-dur="${k}" value="${S.dur[k]}"></label>`).join('')}</div>`;
+  },
+  notes: () => head('Catatan cepat', 'notes') + `<input id="nq" type="search" placeholder="Cari catatan" aria-label="Cari catatan" value="${esc(ui.nq)}"><div id="list" style="margin-top:12px">${noteList()}</div>`,
+  convert() {
+    const c = ui.conv, units = Object.keys(UNITS[c.c]);
+    return head('Konversi satuan') + `<div class="card"><label>Kategori<select id="cc">${options(Object.keys(UNITS), c.c)}</select></label><label>Nilai<input id="cv" inputmode="text" value="${esc(c.v)}"></label><label>Dari<select id="cf">${options(units, c.from)}</select></label><button data-a="swap">Tukar satuan</button><label style="margin-top:12px">Ke<select id="ct">${options(units, c.to)}</select></label><output id="out">${result()}</output></div>`;
+  },
+  calc() {
+    const keys = ['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '='];
+    return head('Kalkulator') + `<div class="card"><output>${show(ui.expr) || '0'}</output><div class="keys">${keys.map(k => `<button data-a="key" data-v="${k}" class="${k === '=' ? 'pri wide' : ''}">${k}</button>`).join('')}</div></div><div class="row between"><h2>Riwayat</h2><button data-a="clearhist">Hapus riwayat</button></div>` +
+      (S.hist.map((h, i) => `<button class="item" data-a="reuse" data-v="${i}">${show(h.e)} = ${show(h.r)}</button>`).join('') || empty('Belum ada hitungan', 'Ketuk hasil untuk memakainya lagi.'));
+  }
+};
+
+/* Habits, reminders, dashboard, backup */
+function streak(h) {
+  const d = new Date(); let n = 0;
+  if (!h.days.includes(today(d))) d.setDate(d.getDate() - 1);
+  while (h.days.includes(today(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function lastDue(r, now = new Date()) {
+  const s = new Date(`${r.date}T${r.time}`);
+  if (!(s <= now)) return 0;
+  if (r.repeat === 'none') return +s;
+  const step = r.repeat === 'daily' ? 1 : 7, d = new Date(s);
+  d.setDate(d.getDate() + Math.floor((now - s) / 864e5 / step) * step);
+  if (d > now) d.setDate(d.getDate() - step);
+  return +d;
+}
+function nextDue(r) {
+  const s = new Date(`${r.date}T${r.time}`);
+  if (s > new Date()) return +s;
+  if (r.repeat === 'none') return 0;
+  const d = new Date(lastDue(r));
+  d.setDate(d.getDate() + (r.repeat === 'daily' ? 1 : 7));
+  return +d;
+}
+const isDue = r => lastDue(r) > (r.ack || 0);
+const when = ms => new Date(ms).toLocaleString('id-ID', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+function notify(body) {
+  if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(200);
+  try { if (window.Notification?.permission === 'granted') new Notification('DailyKit', {body}); } catch {} // some mobile browsers block this
+}
+function checkReminders() {
+  let stored = [];
+  const pending = S.reminders.some(r => isDue(r) && lastDue(r) > (r.seen || 0));
+  if (pending) try { stored = JSON.parse(localStorage.getItem(KEY)).reminders || []; } catch {}
+  stored.forEach(o => { const r = S.reminders.find(x => x.id === o.id); if (r && o.seen > (r.seen || 0)) r.seen = o.seen; });
+  const fresh = S.reminders.filter(r => isDue(r) && lastDue(r) > (r.seen || 0));
+  if (!fresh.length) return;
+  fresh.forEach(r => r.seen = lastDue(r));
+  save();
+  const msg = `Pengingat: ${fresh.map(r => r.title).join(', ')}`;
+  toast(msg); notify(msg);
+  if (['home', 'remind'].includes(current()) && !dlg.open && !document.activeElement?.matches('input')) setTimeout(render);
+}
+const dueRow = r => `<div class="item"><div><b>${esc(r.title)}</b><small>Sudah waktunya: ${when(lastDue(r))}</small></div><button class="pri" data-a="ack" data-v="${r.id}">Selesai</button></div>`;
+function summary() {
+  const now = today(), open = S.tasks.filter(t => !t.done), urgent = open.filter(t => t.due && t.due <= now);
+  const spent = total(S.tx.filter(t => t.date.startsWith(now.slice(0, 7))), 'expense');
+  const habits = S.habits.filter(h => h.days.includes(now)).length, best = Math.max(0, ...S.habits.map(streak));
+  const next = S.reminders.map(nextDue).filter(Boolean).sort((a, b) => a - b)[0];
+  const tile = (href, v, label) => `<a href="#${href}">${stat(v, label)}</a>`;
+  const attention = S.reminders.filter(isDue).map(dueRow).join('') + urgent.map(t => `<div class="item"><div>${esc(t.title)}<small>${t.due < now ? 'Terlambat sejak ' + t.due : 'Tenggat hari ini'}</small></div><a href="#todo">Lihat</a></div>`).join('');
+  return `<h2>Ringkasan hari ini</h2><div class="grid">${tile('todo', open.length, `tugas aktif, ${urgent.length} mendesak`)}${tile('habit', `${habits}/${S.habits.length}`, `kebiasaan hari ini, beruntun terbaik ${best}`)}${tile('money', fmt(balance()), 'saldo')}${tile('money', fmt(spent), 'pengeluaran bulan ini')}${tile('timer', S.sessions[now] || 0, 'sesi fokus hari ini')}${tile('remind', next ? when(next) : '-', 'pengingat berikutnya')}${tile('notes', S.notes.length, 'catatan tersimpan')}</div>${attention ? '<h2>Perlu perhatian</h2>' + attention : ''}`;
+}
+V.home = () => `<header class="row between"><b class="logo">${svg('kit')}DailyKit</b><div class="row"><button data-a="theme">${svg('theme')}Mode ${S.theme === 'dark' ? 'terang' : 'gelap'}</button><button data-auth="logout" title="Keluar">Keluar</button></div></header><p class="mut">Masuk sebagai ${esc(authUser?.email || 'pengguna DailyKit')}</p>
+<p id="greet" class="mut"></p><div id="clock"></div><p id="date" class="mut"></p>${summary()}
+<h2>Alat</h2><input id="q" type="search" placeholder="Cari alat" aria-label="Cari alat" value="${esc(ui.q)}"><div id="list">${cards()}</div>`;
+V.menu = () => head('Semua alat') + `<div class="grid">${TOOLS.map(card).join('')}</div>`;
+V.habit = () => {
+  const [y, m] = ui.cal.split('-').map(Number), first = (new Date(y, m - 1, 1).getDay() + 6) % 7, len = new Date(y, m, 0).getDate();
+  const cells = Array.from({length: len}, (_, i) => {
+    const d = `${ui.cal}-${String(i + 1).padStart(2, '0')}`, n = S.habits.filter(h => h.days.includes(d)).length;
+    const p = S.habits.length ? Math.round(n / S.habits.length * 70) : 0;
+    return `<button data-a="day" data-v="${d}" class="${d === ui.day ? 'sel' : ''}" style="background:color-mix(in srgb,var(--ac) ${p}%,var(--card))" aria-label="${d}, ${n} selesai" ${d > today() ? 'disabled' : ''}>${i + 1}</button>`;
+  }).join('');
+  return head('Kebiasaan', 'habits') + `<p class="mut">Daftar cek ${ui.day === today() ? 'hari ini' : ui.day}</p>` +
+    (S.habits.map(h => `<div class="item"><input type="checkbox" data-a="habit" data-v="${h.id}" ${h.days.includes(ui.day) ? 'checked' : ''} aria-label="Selesai"><div>${esc(h.title)}<small>Beruntun ${streak(h)} hari · total ${h.days.length}</small></div>${acts('habits', h.id)}</div>`).join('') || empty('Belum ada kebiasaan', 'Tambahkan satu untuk mulai membangun kebiasaan beruntun.')) +
+    `<div class="row between"><button data-a="cal" data-v="-1" aria-label="Bulan sebelumnya">‹</button><b>${new Date(y, m - 1).toLocaleDateString('id-ID', {month: 'long', year: 'numeric'})}</b><button data-a="cal" data-v="1" aria-label="Bulan berikutnya">›</button></div><div class="cal">${['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'].map(d => `<small>${d}</small>`).join('')}${'<span></span>'.repeat(first)}${cells}</div>`;
+};
+V.remind = () => head('Pengingat', 'reminders') + `<p class="mut">Pengingat hanya berbunyi saat DailyKit terbuka. Yang terlewat muncul saat dibuka lagi. Sebagian browser ponsel tidak menampilkan notifikasi sistem.</p><button data-a="notif">Aktifkan notifikasi</button>` +
+  (S.reminders.map(r => (isDue(r) ? dueRow(r) : '') + `<div class="item"><div>${esc(r.title)}<small>${L[r.repeat]} · ${nextDue(r) ? 'berikutnya ' + when(nextDue(r)) : 'sudah lewat'}</small></div>${acts('reminders', r.id)}</div>`).join('') || empty('Belum ada pengingat', 'Tambahkan aktivitas beserta waktunya.'));
+V.backup = () => head('Cadangkan & Pulihkan') + `<div class="card"><p>Simpan semua data ke berkas JSON. Berkas tidak terenkripsi, jadi simpan di tempat aman.</p><button class="pri" data-a="export">Unduh cadangan</button></div><h2>Pulihkan data</h2><div class="card"><p>Data saat ini akan diganti dengan isi berkas.</p><label class="pri file">Pilih berkas cadangan<input id="file" type="file" accept=".json,application/json"></label></div><h2>Salinan pengaman</h2>` + (Object.entries(COPIES).filter(([k]) => localStorage.getItem(`${KEY}-${k}`)).map(([k, l]) => `<div class="item"><div>${l}</div><button data-a="copy" data-v="${k}">Unduh</button></div>`).join('') || empty('Belum ada salinan', 'Dibuat otomatis sebelum data diganti.'));
+function download(data, name) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify({app: 'dailykit', version: 2, data}, null, 2)], {type: 'application/json'}));
+  const a = Object.assign(document.createElement('a'), {href: url, download: `${name}-${today()}.json`});
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  toast('Berkas cadangan dibuat, periksa folder Unduhan');
+}
+const exportData = () => download(S, 'dailykit-backup');
+function problem(json) { // returns why a backup is rejected, or ''
+  const obj = v => !!v && typeof v === 'object' && !Array.isArray(v), text = v => typeof v === 'string', d = json?.data;
+  if (json?.app !== 'dailykit' || json.version !== 2 || !obj(d)) return 'bukan cadangan DailyKit';
+  const oneOf = (kind, key, v) => FIELDS[kind].find(f => f[0] === key)[2].includes(v);
+  const rules = {
+    tasks: x => oneOf('tasks', 'cat', x.cat) && (x.due === undefined || x.due === '' || isDate(x.due)) && typeof x.done === 'boolean',
+    tx: x => oneOf('tx', 'type', x.type) && Number.isFinite(x.amount) && x.amount > 0 && oneOf('tx', 'cat', x.cat) && isDate(x.date),
+    notes: x => text(x.body) && oneOf('notes', 'color', x.color),
+    habits: x => Array.isArray(x.days) && x.days.every(isDate),
+    reminders: x => isDate(x.date) && isTime(x.time) && oneOf('reminders', 'repeat', x.repeat)
+  };
+  const label = {tasks: 'tugas', tx: 'transaksi', notes: 'catatan', habits: 'kebiasaan', reminders: 'pengingat'};
+  for (const [kind, rule] of Object.entries(rules)) {
+    const list = d[kind] ?? (kind === 'habits' || kind === 'reminders' ? [] : null), ids = new Set();
+    if (!Array.isArray(list)) return `bagian ${label[kind]} tidak ada`;
+    for (const [i, x] of list.entries()) {
+      if (!obj(x) || !text(x.id) || !/^[\w-]+$/.test(x.id) || ids.has(x.id) || !text(x.title) || !rule(x)) return `${label[kind]} nomor ${i + 1} rusak`;
+      ids.add(x.id);
+    }
+  }
+  const optional = {
+    hist: v => Array.isArray(v) && v.every(x => obj(x) && text(x.e) && /^[\d.+\-*/%e]+$/.test(x.e) && text(x.r) && Number.isFinite(Number(x.r))),
+    sessions: v => obj(v) && Object.entries(v).every(([k, n]) => isDate(k) && Number.isInteger(n) && n >= 0),
+    dur: v => obj(v) && Object.values(v).every(n => Number.isInteger(n) && n >= 1 && n <= 180),
+    fav: v => Array.isArray(v) && v.every(f => TOOLS.some(t => t[0] === f)),
+    theme: v => v === 'dark' || v === 'light',
+    timer: obj
+  };
+  const bad = Object.keys(optional).find(k => d[k] !== undefined && !optional[k](d[k]));
+  return bad ? `bagian ${bad} rusak` : '';
+}
+async function importData(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 5e6) return toast('Berkas terlalu besar (maksimal 5 MB)');
+    const json = JSON.parse(await file.text()), why = problem(json);
+    if (why) return toast(`Berkas ditolak: ${why}`);
+    ask('Ganti semua data dengan isi cadangan?', 'Pulihkan', () => {
+      keep(KEY + '-sebelum-pulih', JSON.stringify(S), true);
+      S = clean(json.data); S.timer = clean().timer;
+    }, 'Data dipulihkan');
+  } catch { toast('Berkas ditolak: bukan JSON yang valid'); }
+}
+const COPIES = {'sebelum-pulih': 'Data sebelum pemulihan terakhir', 'sebelum-v3': 'Data sebelum pembaruan', rusak: 'Data lama yang tidak terbaca'};
+function downloadCopy(name) {
+  const v = localStorage.getItem(`${KEY}-${name}`);
+  let data;
+  try { data = JSON.parse(v); } catch { data = v; }
+  download(data, `dailykit-${name}`);
+}
+
+/* Core */
+let toastTimer;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.className = 'show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 2200);
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('Gagal menyimpan: penyimpanan penuh atau diblokir'); }
+  if (authUser && cloudReady && sb) {
+    clearTimeout(cloudTimer);
+    cloudTimer = setTimeout(async () => {
+      try {
+        const { error } = await sb.from('dailykit_data').upsert({user_id: authUser.id, data: S, updated_at: new Date().toISOString()}, {onConflict: 'user_id'});
+        if (error) { console.error('DailyKit cloud sync:', error); toast('Data tersimpan di perangkat, sinkronisasi cloud gagal'); }
+      } catch (e) { console.error(e); toast('Sinkronisasi cloud gagal'); }
+    }, 700);
+  }
+}
+const current = () => Object.hasOwn(V, location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+function render() {
+  if (!authReady || !authUser) { renderAuth(); return; }
+  const v = current();
+  document.documentElement.dataset.theme = S.theme;
+  $('#app').innerHTML = V[v]();
+  $('#nav').innerHTML = [['home', 'Beranda'], ...TOOLS, ['menu', 'Lainnya']].map(([id, name]) => `<a href="#${id}" class="n-${id}" ${id === v || (id === 'menu' && !['home', 'todo', 'money', 'habit'].includes(v)) ? 'aria-current="page"' : ''}>${svg(id)}<span>${name}</span></a>`).join('');
+  tick();
+}
+function tick() {
+  checkReminders();
+  if (S.timer.end && !left()) return finish();
+  const now = new Date(), h = now.getHours();
+  if ($('#clock')) {
+    $('#clock').textContent = now.toLocaleTimeString('en-GB');
+    $('#date').textContent = now.toLocaleDateString('id-ID', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'});
+    $('#greet').textContent = h >= 4 && h < 11 ? 'Selamat pagi' : h >= 11 && h < 15 ? 'Selamat siang' : h >= 15 && h < 18 ? 'Selamat sore' : 'Selamat malam';
+  }
+  if ($('#time')) {
+    const s = Math.ceil(left() / 1000);
+    $('#time').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    $('#ring').style.setProperty('--p', `${(1 - left() / full()) * 100}%`);
+  }
+}
+function finish() {
+  const day = today(new Date(S.timer.end));
+  if (S.timer.mode === 'focus') S.sessions = {...S.sessions, [day]: (S.sessions[day] || 0) + 1};
+  S.timer = {mode: S.timer.mode, end: 0, left: null};
+  save(); render(); toast('Sesi selesai');
+  notify('Sesi selesai');
+}
+
+const dlg = $('#dlg');
+function ask(title, label, yes, done = 'Dihapus') {
+  dlg.innerHTML = `<form method="dialog"><h2>${title}</h2><p class="mut">Tindakan ini tidak bisa dibatalkan.</p><div class="row rev"><button class="pri" value="ok">${label}</button><button value="no" autofocus>Batal</button></div></form>`;
+  dlg.returnValue = '';
+  dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue === 'ok') { yes(); save(); render(); toast(done); } };
+  dlg.showModal();
+}
+function edit(kind, id) {
+  let item = S[kind].find(x => x.id === id);
+  const d = item || {date: today()}, auto = kind === 'notes';
+  const field = ([k, l, type]) => {
+    const extra = k === 'amount' ? 'required inputmode="decimal" pattern="(?=.*[1-9])(\\d{1,3}(\\.\\d{3})+|\\d+)(,\\d{1,2})?" title="Contoh: 50.000"' : k === 'date' || k === 'time' || (k === 'title' && (kind === 'tasks' || kind === 'habits' || kind === 'reminders')) ? 'required pattern=".*\\S.*"' : '';
+    const input = Array.isArray(type) ? `<select name="${k}">${options(type, d[k])}</select>` : type === 'textarea' ? `<textarea name="${k}" rows="6" maxlength="20000">${esc(d[k])}</textarea>` : `<input name="${k}" maxlength="200" type="${type}" value="${esc(k === 'amount' ? String(d[k] ?? '').replace('.', ',') : d[k])}" ${extra}>`;
+    return `<label>${l}${input}</label>`;
+  };
+  dlg.innerHTML = `<form method="dialog"><h2>${item ? 'Ubah' : 'Tambah'} ${NAMES[kind]}</h2>${FIELDS[kind].map(field).join('')}<div class="row rev">${auto ? '<button class="pri">Selesai</button><small>Tersimpan otomatis</small>' : '<button class="pri" value="ok">Simpan</button><button value="no" formnovalidate>Batal</button>'}</div></form>`;
+  const form = dlg.querySelector('form');
+  const write = () => {
+    const data = Object.fromEntries(new FormData(form));
+    if (kind === 'tx') data.amount = cents(num(data.amount)) / 100;
+    item ||= {id: Date.now().toString(36), done: false, days: []};
+    const live = S[kind].find(x => x.id === item.id);
+    if (live) item = live; else S[kind].unshift(item);
+    const moved = kind === 'reminders' && ['date', 'time', 'repeat'].some(k => item[k] !== data[k]);
+    Object.assign(item, data, {at: Date.now()});
+    if (moved) item.ack = item.seen = item.repeat === 'none' ? 0 : lastDue(item); // past repeats don't ring
+    if (kind === 'tx') ui.month = item.date.slice(0, 7);
+    save();
+  };
+  dlg.onclose = null;
+  if (auto) { form.oninput = write; dlg.onclose = () => { dlg.onclose = null; render(); }; }
+  else form.onsubmit = e => { if (e.submitter?.value === 'ok') { write(); render(); toast('Tersimpan'); } };
+  dlg.showModal();
+}
+
+const A = {
+  habit: v => { const h = S.habits.find(x => x.id === v); h.days ||= []; h.days = h.days.includes(ui.day) ? h.days.filter(d => d !== ui.day) : [...h.days, ui.day]; },
+  day: v => ui.day = v,
+  cal: v => { const [y, m] = ui.cal.split('-').map(Number); ui.cal = today(new Date(y, m - 1 + +v, 1)).slice(0, 7); },
+  ack: v => { const r = S.reminders.find(x => x.id === v); r.ack = lastDue(r); },
+  notif: () => {
+    if (!window.Notification) return toast('Browser ini tidak mendukung notifikasi');
+    Notification.requestPermission().then(p => toast(p === 'granted' ? 'Izin notifikasi diberikan' : 'Izin notifikasi tidak diberikan'));
+  },
+  export: exportData,
+  copy: downloadCopy,
+  theme: () => S.theme = S.theme === 'dark' ? 'light' : 'dark',
+  fav: v => { const has = S.fav.includes(v); S.fav = has ? S.fav.filter(x => x !== v) : [...S.fav, v]; toast(has ? 'Dihapus dari favorit' : 'Ditambahkan ke favorit'); },
+  check: v => { const t = S.tasks.find(x => x.id === v); t.done = !t.done; },
+  pin: v => { const n = S.notes.find(x => x.id === v); n.pin = !n.pin; },
+  filter: v => ui.filter = v,
+  mode: v => S.timer = {mode: v, end: 0, left: null},
+  run: () => {
+    if (S.timer.end) S.timer = {mode: S.timer.mode, left: left(), end: 0};
+    else {
+      if (window.Notification?.permission === 'default') Notification.requestPermission();
+      S.timer.end = Date.now() + left();
+    }
+  },
+  reset: () => S.timer = {mode: S.timer.mode, end: 0, left: null},
+  swap: () => { const c = ui.conv; [c.from, c.to] = [c.to, c.from]; },
+  reuse: v => { ui.expr = S.hist[v].r; ui.fresh = true; },
+  clearhist: () => { if (S.hist.length) ask('Hapus riwayat?', 'Hapus', () => S.hist = []); },
+  key: k => {
+    k = {'×': '*', '÷': '/', '−': '-', ',': '.'}[k] || k;
+    if (ui.fresh && /[\d.]/.test(k)) ui.expr = '';
+    ui.fresh = false;
+    if (k === '.') { const part = ui.expr.split(/[-+*/%]/).pop(); if (part.includes('.')) return; if (!part) k = '0.'; }
+    if (/^[+*/%]$/.test(k) && !ui.expr) return;
+    if (k === 'C') ui.expr = '';
+    else if (k === '⌫') ui.expr = ui.expr.slice(0, -1);
+    else if (k === '=') {
+      if (!ui.expr) return;
+      try {
+        const r = String(calc(ui.expr));
+        S.hist = [{e: ui.expr, r}, ...S.hist].slice(0, 20);
+        ui.expr = r; ui.fresh = true;
+      } catch { toast('Periksa hitungan'); }
+    } else if (ui.expr.length < 60) {
+      if (/[+*/]/.test(k)) ui.expr = ui.expr.replace(/[-+*/]+$/, '');
+      ui.expr += k;
+    }
+  }
+};
+const act = (a, v) => { A[a](v); save(); render(); };
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b) return;
+  const {a, v, id} = b.dataset;
+  if (a === 'edit') edit(v, id);
+  else if (a === 'del') ask(`Hapus ${NAMES[v]} ini?`, 'Hapus', () => S[v] = S[v].filter(x => x.id !== id));
+  else act(a, v);
+});
+document.addEventListener('input', e => {
+  const {id, value} = e.target;
+  if (id === 'q') { ui.q = value; $('#list').innerHTML = cards(); }
+  if (id === 'nq') { ui.nq = value; $('#list').innerHTML = noteList(); }
+  if (id === 'cv') { ui.conv.v = value; $('#out').textContent = result(); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'file') return importData(e.target);
+  const {id, value, dataset} = e.target, c = ui.conv;
+  if (id === 'month' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value)) ui.month = value;
+  else if (id === 'cc') { const u = Object.keys(UNITS[value]); Object.assign(c, {c: value, from: u[0], to: u[1]}); }
+  else if (id === 'cf') c.from = value;
+  else if (id === 'ct') c.to = value;
+  else if (dataset.dur) {
+    S.dur = {...S.dur, [dataset.dur]: Math.min(180, Math.max(1, Math.round(+value) || 1))};
+    if (dataset.dur === S.timer.mode) A.reset();
+    save();
+  } else return;
+  render();
+});
+document.addEventListener('keydown', e => {
+  if (dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea,select')) return;
+  const k = e.key;
+  if (current() === 'calc') {
+    const key = /^[\d.,+\-*/%]$/.test(k) ? k : {Enter: '=', '=': '=', Backspace: '⌫', Delete: 'C'}[k];
+    if (key) { e.preventDefault(); act('key', key); return; }
+  }
+  if (k === '/') { e.preventDefault(); location.hash = 'home'; setTimeout(() => $('#q')?.focus(), 50); }
+  else if (k === 't') act('theme');
+  else if (k === 'Escape' || k === '0') location.hash = 'home';
+  else if (/^[1-9]$/.test(k)) location.hash = TOOLS[k - 1][0];
+});
+addEventListener('hashchange', () => {
+  if (dlg.open) dlg.close();
+  render(); scrollTo(0, 0);
+  const a = $('#app'); a.classList.remove('in'); void a.offsetWidth; a.classList.add('in');
+});
+addEventListener('storage', e => {
+  if (e.key !== KEY) return;
+  try { S = clean(JSON.parse(e.newValue)); render(); } catch {}
+});
+let lastDay = today();
+setInterval(() => {
+  const now = today();
+  if (now !== lastDay) {
+    if (ui.day === lastDay) ui.day = now;
+    if (ui.month === lastDay.slice(0, 7)) ui.month = now.slice(0, 7);
+    ui.cal = ui.day.slice(0, 7); lastDay = now;
+    if (!dlg.open) render();
+  }
+  tick();
+}, 250);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+document.addEventListener('invalid', e => e.target.setCustomValidity(e.target.validity.valueMissing || e.target.value === '' ? 'Wajib diisi' : e.target.title || 'Isian belum benar'), true);
+document.addEventListener('input', e => e.target.setCustomValidity?.(''));
+
+/* Authentication gate + cloud storage. The database table and RLS policy are documented below. */
+function authMarkup() {
+  const title = authMode === 'register' ? 'Buat akun' : (authMode === 'forgot' || authMode === 'reset') ? 'Atur ulang kata sandi' : 'Selamat datang kembali';
+  const sub = authMode === 'register' ? 'Daftar untuk mulai menggunakan DailyKit.' : authMode === 'forgot' ? 'Kami akan mengirim tautan pemulihan ke email kamu.' : authMode === 'reset' ? 'Buat kata sandi baru untuk akun kamu.' : 'Masuk untuk melanjutkan ke DailyKit.';
+  return `<section class="auth-wrap"><div class="auth-card"><div class="auth-brand">${svg('kit')}DailyKit</div><h1>${title}</h1><p class="auth-sub">${sub}</p>
+  ${authMode !== 'forgot' ? `<button class="pri" type="button" data-auth="google">Lanjutkan dengan Google</button><div class="auth-sep">atau dengan email</div>` : ''}
+  <form id="authForm">${authMode !== 'reset' ? `<label>Email<input name="email" type="email" autocomplete="email" required placeholder="nama@email.com"></label>` : ''}${authMode === 'forgot' || authMode === 'reset' ? (authMode === 'reset' ? `<label>Kata sandi baru<input name="password" type="password" minlength="6" autocomplete="new-password" required placeholder="Minimal 6 karakter"></label>` : '') : `<label>Kata sandi<input name="password" type="password" minlength="6" autocomplete="${authMode === 'register' ? 'new-password' : 'current-password'}" required placeholder="Minimal 6 karakter"></label>`}<button class="pri" type="submit">${authMode === 'register' ? 'Daftar' : authMode === 'forgot' ? 'Kirim tautan pemulihan' : authMode === 'reset' ? 'Simpan kata sandi baru' : 'Masuk dengan email'}</button></form>
+  <p id="authError" class="auth-error" role="alert"></p><div class="row between">${authMode === 'login' ? `<button class="auth-link" data-auth="forgot">Lupa kata sandi?</button><button class="auth-link" data-auth="register">Buat akun</button>` : authMode === 'reset' ? '' : `<button class="auth-link" data-auth="login">Kembali ke login</button>`}</div>
+  <p class="auth-note">Akun diperlukan untuk membuka DailyKit. Data akun disimpan secara terpisah dan disinkronkan melalui Supabase setelah konfigurasi selesai.</p>
+  ${!AUTH_CONFIGURED ? `<p class="auth-error">Autentikasi belum dikonfigurasi. Isi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian awal kode, lalu aktifkan Google Provider di Supabase.</p>` : ''}</div></section>`;
+}
+function renderAuth() {
+  $('#nav').hidden = true;
+  $('#app').innerHTML = authMarkup();
+  document.documentElement.dataset.theme = S.theme;
+}
+function authMessage(msg) { const el = $('#authError'); if (el) el.textContent = msg || ''; }
+function hasLocalData(d) { return !!(d && (d.tasks?.length || d.tx?.length || d.notes?.length || d.habits?.length || d.reminders?.length || d.hist?.length)); }
+async function afterLogin(user) {
+  authUser = user;
+  const owner = localStorage.getItem(KEY + '-owner');
+  let local = S;
+  if (!owner && hasLocalData(local)) { try { localStorage.setItem(KEY + '-guest-before-login', JSON.stringify(local)); } catch {} }
+  if (owner && owner !== user.id) {
+    try { localStorage.setItem(KEY + '-akun-' + owner, localStorage.getItem(KEY) || ''); } catch {}
+    local = clean();
+  }
+  try {
+    const {data, error} = await sb.from('dailykit_data').select('data').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    if (data?.data) {
+      try { localStorage.setItem(KEY + '-akun-' + user.id + '-sebelum-sync', JSON.stringify(local)); } catch {}
+      S = clean(data.data);
+    } else {
+      if (!owner && hasLocalData(local) && confirm('Ditemukan data DailyKit lama di perangkat ini. Pindahkan data tersebut ke akun kamu? Pilih Batal untuk mulai dengan data kosong.')) S = clean(local);
+      else if (owner && owner !== user.id) S = clean();
+      else S = clean(local);
+      const {error: upErr} = await sb.from('dailykit_data').upsert({user_id: user.id, data: S, updated_at: new Date().toISOString()}, {onConflict: 'user_id'});
+      if (upErr) throw upErr;
+    }
+    localStorage.setItem(KEY + '-owner', user.id);
+    localStorage.setItem(KEY, JSON.stringify(S));
+    cloudReady = true;
+  } catch (e) {
+    console.error('DailyKit account data:', e);
+    cloudReady = false;
+    authUser = null;
+    authReady = true;
+    renderAuth();
+    authMessage('Login berhasil, tetapi database belum siap. Pastikan tabel dailykit_data dan kebijakan RLS sudah dibuat. Detail: ' + (e.message || 'gagal memuat data'));
+    return;
+  }
+  authReady = true;
+  $('#nav').hidden = false;
+  render();
+}
+async function initAuth() {
+  if (!AUTH_CONFIGURED || !window.supabase?.createClient) {
+    authReady = true; authUser = null; renderAuth();
+    if (AUTH_CONFIGURED && !window.supabase?.createClient) authMessage('Library autentikasi gagal dimuat. Periksa koneksi internet lalu muat ulang halaman.');
+    return;
+  }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+  const {data:{session}} = await sb.auth.getSession();
+  if (session?.user) await afterLogin(session.user);
+  else { authReady = true; renderAuth(); }
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') { authUser = null; cloudReady = false; authReady = true; renderAuth(); }
+    else if (event === 'SIGNED_IN' && session?.user && (!authUser || authUser.id !== session.user.id)) setTimeout(() => afterLogin(session.user), 0);
+    else if (event === 'PASSWORD_RECOVERY') { authMode = 'reset'; renderAuth(); authMessage('Masukkan kata sandi baru untuk akun kamu.'); }
+  });
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-auth]'); if (!b) return;
+  const action = b.dataset.auth;
+  if (action === 'login' || action === 'register' || action === 'forgot') { authMode = action; renderAuth(); return; }
+  if (!AUTH_CONFIGURED || !sb) { authMessage('Konfigurasikan Supabase terlebih dahulu.'); return; }
+  if (action === 'google') {
+    const {error} = await sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:location.href.split('#')[0]}});
+    if (error) authMessage(error.message);
+  } else if (action === 'logout') {
+    const {error} = await sb.auth.signOut(); if (error) toast(error.message);
+  }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'authForm') return;
+  e.preventDefault();
+  if (!AUTH_CONFIGURED || !sb) { authMessage('Konfigurasikan Supabase terlebih dahulu.'); return; }
+  const fd = new FormData(e.target), email = String(fd.get('email') || '').trim(), password = String(fd.get('password') || '');
+  const submit = e.target.querySelector('button[type=submit]'); submit.disabled = true; submit.textContent = 'Memproses…'; authMessage('');
+  try {
+    let result;
+    if (authMode === 'reset') {
+      result = await sb.auth.updateUser({password});
+      if (!result.error) { authMode = 'login'; authMessage('Kata sandi berhasil diperbarui. Silakan masuk kembali.'); await sb.auth.signOut(); }
+    } else if (authMode === 'register') {
+      result = await sb.auth.signUp({email, password, options:{emailRedirectTo:location.href.split('#')[0]}});
+      if (!result.error && !result.data.session) authMessage('Pendaftaran berhasil. Periksa email untuk verifikasi sebelum login.');
+    } else if (authMode === 'forgot') {
+      result = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.href.split('#')[0]});
+      if (!result.error) authMessage('Tautan pemulihan telah dikirim jika email terdaftar.');
+    } else result = await sb.auth.signInWithPassword({email, password});
+    if (result?.error) authMessage(result.error.message);
+  } catch (err) { authMessage(err.message || 'Terjadi kesalahan.'); }
+  finally { if (submit.isConnected) { submit.disabled = false; submit.textContent = authMode === 'register' ? 'Daftar' : authMode === 'forgot' ? 'Kirim tautan pemulihan' : authMode === 'reset' ? 'Simpan kata sandi baru' : 'Masuk dengan email'; } }
+});
+
+initAuth().catch(err => { console.error(err); authReady = true; renderAuth(); authMessage('Gagal menghubungkan layanan akun: ' + (err.message || 'coba lagi')); });
+</script>
+</body>
+</html>
